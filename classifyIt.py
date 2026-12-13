@@ -121,10 +121,10 @@ class Ui_Dialog(object):
         print("making heatmap for CES signals")
         cmd = "python3 CESheatmap.py"
         os.system(cmd)
-        if(ext != ".txt"):
+        if(ext != ".txt" and ext == ".mp4"):
             cmd = "python3 CESheatmap_video.py"
             os.system(cmd)
-        if(ext != ".txt"):
+        if(ext != ".txt" and ext != ".mp4"):
             cmd = "python3 CESheatmap_mfcc.py"
             os.system(cmd)
         
@@ -161,10 +161,10 @@ class Ui_Dialog(object):
         f.close()
         cmd = "python3 classifyFeatures.py"
         os.system(cmd)
-        if(ext != ".txt"):
+        if(ext != ".txt" and ext == ".mp4"):
             cmd = "python3 classifyFeatures_video.py"
             os.system(cmd)
-        if(ext != ".txt"):    
+        if(ext != ".txt" and ext != ".mp4"):    
             cmd = "python3 classifyFeatures_mfcc.py"
             os.system(cmd)
     
@@ -201,10 +201,10 @@ class Ui_Dialog(object):
         f.close()
         cmd = "python3 clusterFeatures.py"
         os.system(cmd)
-        if(ext != ".txt"):
+        if(ext != ".txt" and ext == ".mp4"):
             cmd = "python3 clusterFeatures_video.py"
             os.system(cmd)
-        if(ext != ".txt"):
+        if(ext != ".txt" and ext != ".mp4"):
             cmd = "python3 clusterFeatures_mfcc.py"
             os.system(cmd)
 

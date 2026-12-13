@@ -208,7 +208,7 @@ def collectDF():
         try:
             lst = os.listdir("%s_analysis/intervals/" % (inp)) # your directory path
         except:
-            lst = os.listdir("%s_analysis/itexts/" % (inp)) # your directory path   
+            lst = os.listdir("%s_analysis/texts/" % (inp)) # your directory path   
         number_files = len(lst)
         print("number of files")
         print(number_files)
