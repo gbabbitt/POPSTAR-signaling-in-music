@@ -16,9 +16,7 @@ What Each New Rival Model Rules Out
 * **`CVM_3D` vs. `CAR2_uncoupled`:** Because `CVM_3D` is the exact limit of CAR(2) comparing them isolates whether your variables are actively pulled back toward an equilibrium or merely have inertial velocity persistence.
 * **`CAR1_uncoupled` vs. `CAR1_coupled` vs. `CAR2_coupled`:** Cleanly separates **cross-variable coupling** (9-df and 15-df LRTs) from **second-order inertial/oscillatory dynamics**.
 """
-######################################################################
-### READING ctl AND PROCESSING CES DATA FROM RAW TRAJECTORY FILES
-######################################################################
+
 
 
 # ==============================================================================
@@ -263,7 +261,7 @@ def fit_3d_model(t, Y_std, model_type, n_restarts=2):
 
 
 # ==============================================================================
-# 2. DIAGNOSTICS, NESTED HYPOTHESIS TESTS & BOOTSTRAP
+# 2. DIAGNOSTICS, NESTED HYPOTHESIS TESTS 
 # ==============================================================================
 def simulate_3d_coupled_car2(t, params):
     """Simulate an unconstrained 3D coupled CAR(2) trajectory."""
@@ -348,24 +346,10 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
         ll_tr, _ = kalman_filter_3d(t[:split], Y_tr_std[:split], m, fits[m]["params"])
         print(f"  - {m:16s}: {ll_all - ll_tr:8.2f}")
     
-    '''
-    # 5. Parametric Bootstrap Goodness-of-Fit on ||e_t||^2 vs Chi2(3)
-    sorted_sq = np.sort(sq_norm)
-    emp_cdf = (np.arange(len(sorted_sq)) + 0.5) / len(sorted_sq)
-    obs_ks = np.max(np.abs(emp_cdf - chi2.cdf(sorted_sq, df=3)))
-    boot_ks = []
-    for _ in range(n_boot):
-        Y_b = simulate_3d_coupled_car2(t, fits["CAR2_coupled"]["params"])
-        fit_b = fit_3d_model(t, Y_b, "CAR2_coupled", n_restarts=1)
-        if fit_b["innovations"] is not None:
-            sq_b = np.sort(np.sum(fit_b["innovations"][5:] ** 2, axis=1))
-            boot_ks.append(np.max(np.abs(emp_cdf - chi2.cdf(sq_b, df=3))))
-            boot_p = np.mean(np.array(boot_ks) >= obs_ks)
-        print(f"\n[5] Parametric Bootstrap GOF ({n_boot} sims):")
-        print(f"  - Bootstrap p-value (p > 0.05 consistent with 3D Coupled CAR(2)): {boot_p:.4f}")
-   '''
-
-
+######################################################################
+### MAIN function
+######################################################################
+   
 if(__name__ == "__main__"):
     
     ############   test simulation of CAR(2) coupled system of control, energy, and surprise   ####
