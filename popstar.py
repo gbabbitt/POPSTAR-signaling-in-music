@@ -263,11 +263,20 @@ class Ui_Dialog(object):
             print("making histogram")
             cmd = "python3 makeHisto.py"
             os.system(cmd)
+            mtest = input("\n\nDo you wish to take time to test fits of 3D autoregression models? (y or n)\n\n")
+            if(mtest == "y" or mtest == "Y" or mtest == "yes"):
+                cmd = "python3 ModelTest.py"
+                os.system(cmd)
+                print("\n\nFINISHED MODEL TESTS")
         if(fileExt == ".txt"):
             print("making histogram")
             cmd = "python3 makeHistoTXT.py"
             os.system(cmd)
-            
+            mtest = input("\n\nDo you wish to take time to test fits of 3D autoregression models? (y or n)\n\n")
+            if(mtest == "y" or mtest == "Y" or mtest == "yes"):
+                cmd = "python3 ModelTest.py"
+                os.system(cmd)
+                print("\n\nFINISHED MODEL TESTS")
     def analyzeSignal(self):
         print("analyzing fitness signal")
         cmd = "python3 analyzeSignal.py"
