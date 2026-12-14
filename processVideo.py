@@ -41,7 +41,7 @@ inp00 = "y"
 #tm = 20 # interval length in seconds
 
 # find number of cores
-num_cores = multiprocessing.cpu_count()
+num_cores = multiprocessing.cpu_count()-2
 
 # read popstar ctl file
 infile = open("popstar.ctl", "r")

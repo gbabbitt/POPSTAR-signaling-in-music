@@ -551,7 +551,7 @@ if(__name__ == "__main__"):
             analyze_3d_coupled_system(t, df, n_boot=15)
             ##########################################
             outfile.close()
-            shutil.copy2("%s_analysis/model_test/%s/mm_inf_%s.txt" % (inp,dirname,inp), "popstar_results/3Dmm_inf_%s.txt" % inp)
+            shutil.copy2("%s_analysis/model_test/%s/mm_inf_%s.txt" % (inp,dirname,inp), "popstar_results/3Dmm_inf_%s_%s.txt" % (inp,dirname))
     #######################################
     print("\nmodel testing is complete\n")
     
