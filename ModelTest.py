@@ -384,10 +384,8 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
     "LogLik": fits[m]["loglik"],
     "AIC": fits[m]["aic"],
     "BIC": fits[m]["bic"],
-    #"Delta_AIC": fits[m]["aic"] - fits["White_Noise"]["aic"],
-    #"Delta_BIC": fits[m]["bic"] - fits["White_Noise"]["bic"],
-    "Delta_AIC": fits[m]["aic"] - min(fits[m]["aic"]),
-    "Delta_BIC": fits[m]["bic"] - min(fits[m]["bic"]),
+    "Delta_AIC": fits[m]["aic"] - fits["CAR2_coupled"]["aic"],
+    "Delta_BIC": fits[m]["bic"] - fits["CAR2_coupled"]["bic"],
     }
     for m in models
     }).T.sort_values("AIC")
