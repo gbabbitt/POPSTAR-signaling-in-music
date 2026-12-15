@@ -715,10 +715,7 @@ if(__name__ == "__main__"):
         shutil.copy2("%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.txt" % (inp))
         shutil.copy2("%s_analysis/best_ARmodel_summary_%s.png" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.png" % (inp))
         print(failed)
-        writePath3 = "%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp)
-        outfile3 = open(writePath3, "a") # append
-        outfile3.write(str(failed))
-        outfile3.close()
+        
     #######################################
     print("\nmodel testing is complete\n")
     
