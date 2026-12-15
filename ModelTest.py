@@ -3,6 +3,7 @@ import getopt, sys # Allows for command line arguments
 import os
 import shutil
 import random as rnd
+import logging
 import numpy as np
 import pandas as pd
 from scipy.linalg import expm, solve_continuous_lyapunov
@@ -72,11 +73,17 @@ if(fof == "file"):
  
 
 if(fof == "folder"):
-    lst = os.listdir("%s_analysis/intervals/" % (inp)) # your directory path
+    if(ext != ".txt"):
+        lst = os.listdir("%s_analysis/intervals/" % (inp)) # your directory path
+    if(ext == ".txt"):
+        lst = os.listdir("%s_analysis/texts/" % (inp)) # your directory path
     number_files = len(lst)
     print("number of files")
     print(number_files)
-    dir_list = os.listdir("%s_analysis/intervals/" % (inp))
+    if(ext != ".txt"):
+        dir_list = os.listdir("%s_analysis/intervals/" % (inp))
+    if(ext == ".txt"):
+        dir_list = os.listdir("%s_analysis/texts/" % (inp))
     print(dir_list)
     ct = 0
     btInts = []
@@ -665,6 +672,9 @@ if(__name__ == "__main__"):
             dir_list = os.listdir("%s_analysis/texts/" % (inp))
         print(dir_list)
         cnt = 0
+        # Configure logging error
+        logging.basicConfig(filename="popstar_results/3D_ARfit_errors.log",level=logging.ERROR,format="%(asctime)s - %(levelname)s - %(message)s",)
+        failed = []
         for fname in dir_list:
             print(fname)
             dirname = fname
@@ -687,9 +697,14 @@ if(__name__ == "__main__"):
             #t = np.linspace(0,N,num=50)
             t = np.arange(0, N)
             #print(t)
-            
             ########  multimodel inference  ##########
-            analyze_3d_coupled_system(t, df, n_boot=15)
+            try:
+                analyze_3d_coupled_system(t, df, n_boot=15)
+                failed.append({"id": dir_list, "status": "success", "fit": str(fname)})
+            except (ValueError, np.linalg.LinAlgError, RuntimeError) as e:
+                logging.exception(f"Fit failed for series {dir_list}: {fname}")
+                failed.append({"id": dir_list, "status": "failed", "error": str(fname)})
+                continue
             ##########################################
             outfile.close()
             shutil.copy2("%s_analysis/model_test/%s/mm_inf_%s.txt" % (inp,dirname,inp), "popstar_results/3Dmm_inf_%s_%s.txt" % (inp,dirname))
@@ -699,6 +714,7 @@ if(__name__ == "__main__"):
         bar_plot()
         shutil.copy2("%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.txt" % (inp))
         shutil.copy2("%s_analysis/best_ARmodel_summary_%s.png" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.png" % (inp))
+        print(failed)
     #######################################
     print("\nmodel testing is complete\n")
     
