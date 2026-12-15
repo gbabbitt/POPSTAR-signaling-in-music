@@ -296,14 +296,16 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
     "CAR2_coupled",
     ]
     fits = {m: fit_3d_model(t, Y_std, m, n_restarts=2) for m in models}
+    min_aic = min(fits[m]["aic"] for m in models)
+    min_bic = min(fits[m]["bic"] for m in models)
     summary = pd.DataFrame({
     m: {
     "k": fits[m]["k"],
     "LogLik": fits[m]["loglik"],
     "AIC": fits[m]["aic"],
     "BIC": fits[m]["bic"],
-    "Delta_AIC": fits[m]["aic"] - fits["CAR2_coupled"]["aic"],
-    "Delta_BIC": fits[m]["bic"] - fits["CAR2_coupled"]["bic"],
+    "Delta_AIC": fits[m]["aic"] - min_aic,
+    "Delta_BIC": fits[m]["bic"] - min_bic,
     }
     for m in models
     }).T.sort_values("AIC")

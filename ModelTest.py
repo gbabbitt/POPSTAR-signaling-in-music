@@ -10,6 +10,8 @@ from scipy.optimize import minimize
 from scipy.stats import chi2, shapiro
 from statsmodels.stats.diagnostic import acorr_ljungbox
 import multiprocessing
+import re
+import matplotlib.pyplot as plt
 """
 What Each New Rival Model Rules Out
 * **`White_Noise` vs. Autoregressive models:** Confirms that the trajectory has genuine temporal continuity rather than correlated measurement noise.
@@ -378,14 +380,16 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
     "CAR2_coupled",
     ]
     fits = {m: fit_3d_model(t, Y_std, m, n_restarts=2) for m in models}
+    min_aic = min(fits[m]["aic"] for m in models)
+    min_bic = min(fits[m]["bic"] for m in models)
     summary = pd.DataFrame({
     m: {
     "k": fits[m]["k"],
     "LogLik": fits[m]["loglik"],
     "AIC": fits[m]["aic"],
     "BIC": fits[m]["bic"],
-    "Delta_AIC": fits[m]["aic"] - fits["CAR2_coupled"]["aic"],
-    "Delta_BIC": fits[m]["bic"] - fits["CAR2_coupled"]["bic"],
+    "Delta_AIC": fits[m]["aic"] - min_aic,
+    "Delta_BIC": fits[m]["bic"] - min_bic,
     }
     for m in models
     }).T.sort_values("AIC")
@@ -438,6 +442,149 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
         ll_tr, _ = kalman_filter_3d(t[:split], Y_tr_std[:split], m, fits[m]["params"])
         print(f"  - {m:16s}: {ll_all - ll_tr:8.2f}")
         outfile.write(f"  - {m:16s}: {ll_all - ll_tr:8.2f}")
+
+######################################################################
+########  summary function
+######################################################################
+
+def summary_table():
+   print("make summary table")
+   writePath = "%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp)
+   outfile2 = open(writePath, "w")
+   lst = os.listdir("%s_analysis/model_test/" % (inp)) # your directory path
+   number_files = len(lst)
+   print("number of files")
+   print(number_files)
+   dir_list = os.listdir("%s_analysis/model_test/" % (inp))
+   print(dir_list)
+   cnt = 0
+   win_CAR2_coupled = 0
+   win_CAR2_uncoupled = 0
+   win_CAR1_coupled = 0
+   win_CAR1_uncoupled = 0
+   win_CVM_3D = 0
+   win_Weiner_3D = 0
+   win_White_Noise = 0
+   
+   for fname in dir_list:
+       print(fname)
+       dirname = fname
+       readPath = "popstar_results/3Dmm_inf_%s_%s.txt" % (inp,dirname)
+       results = []
+       cnt = cnt+1
+       with open(readPath, "r") as file:
+           while True:
+               line = file.readline()
+               if not line:  # Break when EOF is reached
+                   break
+               #print(line.strip())
+               parts = line.strip().split()
+               
+               if len(parts) >= 4:
+                   if(parts[0] == "White_Noise"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_White_Noise =  win_White_Noise +1
+                   if(parts[0] == "Weiner_3D"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_Weiner_3D =  win_Weiner_3D +1
+                   if(parts[0] == "CVM_3D"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_CVM_3D =  win_CVM_3D +1
+                   if(parts[0] == "CAR1_uncoupled"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_CAR1_uncoupled =  win_CAR1_uncoupled +1
+                   if(parts[0] == "CAR1_coupled"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_CAR1_coupled =  win_CAR1_coupled +1
+                   if(parts[0] == "CAR2_uncoupled"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_CAR2_uncoupled =  win_CAR2_uncoupled +1
+                   if(parts[0] == "CAR2_coupled"):
+                       results.append((parts[0], float(parts[5])))
+                       if(float(parts[5])==0):
+                           win_CAR2_coupled =  win_CAR2_coupled +1
+                           
+       print(results)
+   percent_CAR2_coupled = round(win_CAR2_coupled/cnt*100,3)
+   percent_CAR2_uncoupled = round(win_CAR2_uncoupled/cnt*100,3)
+   percent_CAR1_coupled = round(win_CAR1_coupled/cnt*100,3)
+   percent_CAR1_uncoupled = round(win_CAR1_uncoupled/cnt*100,3)
+   percent_White_Noise = round(win_White_Noise/cnt*100,3)
+   percent_Weiner_3D = round(win_Weiner_3D/cnt*100,3)
+   percent_CVM_3D= round(win_CVM_3D/cnt*100,3)
+   print("best model as CAR2_coupled = %s percent" % percent_CAR2_coupled)
+   outfile2.write("best model as CAR2_coupled = %s percent\n" % percent_CAR2_coupled)
+   print("best model as CAR2_uncoupled = %s percent" % percent_CAR2_uncoupled)
+   outfile2.write("best model as CAR2_uncoupled = %s percent\n" % percent_CAR2_uncoupled)
+   print("best model as CAR1_coupled = %s percent" % percent_CAR1_coupled)
+   outfile2.write("best model as CAR1_coupled = %s percent\n" % percent_CAR1_coupled)
+   print("best model as CAR1_uncoupled = %s percent" % percent_CAR1_uncoupled)
+   outfile2.write("best model as CAR1_uncoupled = %s percent\n" % percent_CAR1_uncoupled)
+   print("best model as White_Noise = %s percent" % percent_White_Noise)
+   outfile2.write("best model as White_Noise = %s percent\n" % percent_White_Noise)
+   print("best model as Weiner_3D= %s percent" % percent_Weiner_3D)
+   outfile2.write("best model as Weiner_3D = %s percent\n" % percent_Weiner_3D)
+   print("best model as CVM_3D = %s percent" % percent_CVM_3D)
+   outfile2.write("best model as CVM_3D = %s percent\n" % percent_CVM_3D)
+   outfile2.close()
+
+
+def bar_plot():
+    # 1. Read the text file
+    file_path = "%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp) 
+
+    with open(file_path, "r") as f:
+        text = f.read()
+
+    # 2. Extract model names and percentages
+    # Matches patterns like: "best model as <Model_Name> = <Number> percent"
+    pattern = r"best model as\s+([A-Za-z0-9_]+)\s*=\s*([0-9.]+)\s*percent"
+    matches = re.findall(pattern, text)
+
+    models = [m[0] for m in matches]
+    percentages = [float(m[1]) for m in matches]
+
+    # 3. Create the bar chart
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    bars = ax.bar(models, percentages, color="#2b5c8f", edgecolor="black", width=0.6)
+
+    # Add percentage labels directly above each bar
+    for bar in bars:
+        height = bar.get_height()
+        ax.annotate(
+            f"{height:.1f}%",
+            xy=(bar.get_x() + bar.get_width() / 2, height),
+            xytext=(0, 4),  # 4 points vertical offset
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+            fontweight="bold",
+        )
+
+    # 4. Formatting and styling
+    ax.set_ylabel("Best Model Selection (%)", fontsize=11)
+    ax.set_title("Model Selection Comparison", fontsize=13, fontweight="bold", pad=15)
+    ax.set_ylim(0, 112)  # Extra headroom so the 100.0% label doesn't clip
+    ax.grid(axis="y", linestyle="--", alpha=0.5)
+    ax.set_axisbelow(True)
+
+    # Clean up top/right spines and rotate x-labels for readability
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    plt.xticks(rotation=25, ha="right", fontsize=10)
+
+    plt.tight_layout()
+    plt.savefig("%s_analysis/best_ARmodel_summary_%s.png" % (inp,inp), dpi=300)
+    plt.show()
+
     
 ######################################################################
 ### MAIN function
@@ -505,11 +652,17 @@ if(__name__ == "__main__"):
         if not os.path.exists('%s_analysis/model_test' % (inp)):
             os.mkdir('%s_analysis/model_test' % (inp))
         print("make histograms")    
-        lst = os.listdir("%s_analysis/intervals/" % (inp)) # your directory path
+        if(ext != ".txt"):
+            lst = os.listdir("%s_analysis/intervals/" % (inp)) # your directory path
+        if(ext == ".txt"):
+            lst = os.listdir("%s_analysis/texts/" % (inp)) # your directory path
         number_files = len(lst)
         print("number of files")
         print(number_files)
-        dir_list = os.listdir("%s_analysis/intervals/" % (inp))
+        if(ext != ".txt"):
+            dir_list = os.listdir("%s_analysis/intervals/" % (inp))
+        if(ext == ".txt"):
+            dir_list = os.listdir("%s_analysis/texts/" % (inp))
         print(dir_list)
         cnt = 0
         for fname in dir_list:
@@ -534,11 +687,18 @@ if(__name__ == "__main__"):
             #t = np.linspace(0,N,num=50)
             t = np.arange(0, N)
             #print(t)
+            
             ########  multimodel inference  ##########
             analyze_3d_coupled_system(t, df, n_boot=15)
             ##########################################
             outfile.close()
             shutil.copy2("%s_analysis/model_test/%s/mm_inf_%s.txt" % (inp,dirname,inp), "popstar_results/3Dmm_inf_%s_%s.txt" % (inp,dirname))
+            
+        ### make summary table ###
+        summary_table()
+        bar_plot()
+        shutil.copy2("%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.txt" % (inp))
+        shutil.copy2("%s_analysis/best_ARmodel_summary_%s.png" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.png" % (inp))
     #######################################
     print("\nmodel testing is complete\n")
     
