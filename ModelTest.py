@@ -472,52 +472,58 @@ def summary_table():
    win_CVM_3D = 0
    win_Weiner_3D = 0
    win_White_Noise = 0
-   
+   #######################################
    for fname in dir_list:
        print(fname)
        dirname = fname
        readPath = "popstar_results/3Dmm_inf_%s_%s.txt" % (inp,dirname)
        results = []
        cnt = cnt+1
-       with open(readPath, "r") as file:
-           while True:
-               line = file.readline()
-               if not line:  # Break when EOF is reached
-                   break
-               #print(line.strip())
-               parts = line.strip().split()
+       try:
+           with open(readPath, "r") as file:
+               while True:
+                   line = file.readline()
+                   if not line:  # Break when EOF is reached
+                       break
+                   #print(line.strip())
+                   parts = line.strip().split()
                
-               if len(parts) >= 4:
-                   if(parts[0] == "White_Noise"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_White_Noise =  win_White_Noise +1
-                   if(parts[0] == "Weiner_3D"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_Weiner_3D =  win_Weiner_3D +1
-                   if(parts[0] == "CVM_3D"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_CVM_3D =  win_CVM_3D +1
-                   if(parts[0] == "CAR1_uncoupled"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_CAR1_uncoupled =  win_CAR1_uncoupled +1
-                   if(parts[0] == "CAR1_coupled"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_CAR1_coupled =  win_CAR1_coupled +1
-                   if(parts[0] == "CAR2_uncoupled"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_CAR2_uncoupled =  win_CAR2_uncoupled +1
-                   if(parts[0] == "CAR2_coupled"):
-                       results.append((parts[0], float(parts[5])))
-                       if(float(parts[5])==0):
-                           win_CAR2_coupled =  win_CAR2_coupled +1
+                   if len(parts) >= 4:
+                       if(parts[0] == "White_Noise"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_White_Noise =  win_White_Noise +1
+                       if(parts[0] == "Weiner_3D"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_Weiner_3D =  win_Weiner_3D +1
+                       if(parts[0] == "CVM_3D"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_CVM_3D =  win_CVM_3D +1
+                       if(parts[0] == "CAR1_uncoupled"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_CAR1_uncoupled =  win_CAR1_uncoupled +1
+                       if(parts[0] == "CAR1_coupled"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_CAR1_coupled =  win_CAR1_coupled +1
+                       if(parts[0] == "CAR2_uncoupled"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_CAR2_uncoupled =  win_CAR2_uncoupled +1
+                       if(parts[0] == "CAR2_coupled"):
+                           results.append((parts[0], float(parts[5])))
+                           if(float(parts[5])==0):
+                               win_CAR2_coupled =  win_CAR2_coupled +1
                            
-       print(results)
+           print(results)
+       except:
+           print("no readPath")
+           cnt = cnt-1
+           continue 
+   #####################################################
    percent_CAR2_coupled = round(win_CAR2_coupled/cnt*100,3)
    percent_CAR2_uncoupled = round(win_CAR2_uncoupled/cnt*100,3)
    percent_CAR1_coupled = round(win_CAR1_coupled/cnt*100,3)
@@ -672,6 +678,7 @@ if(__name__ == "__main__"):
             dir_list = os.listdir("%s_analysis/texts/" % (inp))
         print(dir_list)
         cnt = 0
+        
         # Configure logging error
         logging.basicConfig(filename="popstar_results/3D_ARfit_errors.log",level=logging.ERROR,format="%(asctime)s - %(levelname)s - %(message)s",)
         failed = []
@@ -714,6 +721,7 @@ if(__name__ == "__main__"):
         bar_plot()
         shutil.copy2("%s_analysis/best_ARmodel_summary_%s.txt" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.txt" % (inp))
         shutil.copy2("%s_analysis/best_ARmodel_summary_%s.png" % (inp,inp), "popstar_results/best_ARmodel_summary_%s.png" % (inp))
+        print("the following model fits failed to converge")
         print(failed)
         
     #######################################
