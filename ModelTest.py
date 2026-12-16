@@ -451,7 +451,7 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
         outfile.write(f"  - {m:16s}: {ll_all - ll_tr:8.2f}")
 
 ######################################################################
-########  summary function
+########  summary table functions 
 ######################################################################
 
 def summary_table():

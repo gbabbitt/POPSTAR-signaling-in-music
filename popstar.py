@@ -267,6 +267,8 @@ class Ui_Dialog(object):
             if(mtest == "y" or mtest == "Y" or mtest == "yes"):
                 cmd = "python3 ModelTest.py"
                 os.system(cmd)
+                cmd = "python3 ModelTest_plot.py"
+                os.system(cmd)
                 print("\n\nFINISHED MODEL TESTS")
         if(fileExt == ".txt"):
             print("making histogram")
@@ -275,6 +277,8 @@ class Ui_Dialog(object):
             mtest = input("\n\nDo you wish to take time to test fits of 3D autoregression models? (y or n)\n\n")
             if(mtest == "y" or mtest == "Y" or mtest == "yes"):
                 cmd = "python3 ModelTest.py"
+                os.system(cmd)
+                cmd = "python3 ModelTest_plot.py"
                 os.system(cmd)
                 print("\n\nFINISHED MODEL TESTS")
     def analyzeSignal(self):
