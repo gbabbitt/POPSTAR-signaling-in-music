@@ -679,7 +679,7 @@ if(__name__ == "__main__"):
             readPath = "%s_analysis/ternary_video_raw.txt" % (inp)
             step = 2
         if(ext == ".txt"):
-            readPath = "%s_analysis/ternary_raw.txt" % (inp)
+            readPath = "%s_analysis/ternary_norm_prelim.txt" % (inp)
             step = int(tm/stl)
         df = pd.read_csv(readPath, sep = ",")
         #### eliminate window overlap in df #####
@@ -734,7 +734,7 @@ if(__name__ == "__main__"):
                 readPath = "%s_analysis/ternary_video_raw_%s.txt" % (inp,dirname)
                 step = 2
             if(ext == ".txt"):
-                readPath = "%s_analysis/ternary_raw_%s.txt" % (inp,dirname)
+                readPath = "%s_analysis/ternary_norm_prelim_%s.txt" % (inp,dirname)
                 step = int(tm/stl)
             df = pd.read_csv(readPath, sep = ",")
             #### eliminate window overlap in df #####
