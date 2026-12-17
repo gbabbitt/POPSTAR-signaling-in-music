@@ -682,14 +682,14 @@ if(__name__ == "__main__"):
             readPath = "%s_analysis/ternary_norm_prelim.txt" % (inp)
             step = int(tm/stl)
         df = pd.read_csv(readPath, sep = ",")
-        print(df)
+        #print(df)
         #### eliminate window overlap in df #####
         smaller_df = df.iloc[::step].reset_index(drop=True)
         df = smaller_df
         writePath = "%s_analysis/model_test/mm_inf_%s.txt" % (inp,inp)
         outfile = open(writePath, "w")
         print("analyzing %s" % readPath)
-        print(df)
+        #print(df)
         N = int(len(df))
         #print(N)
         #t = np.linspace(0,N,num=50)
@@ -738,7 +738,7 @@ if(__name__ == "__main__"):
                 readPath = "%s_analysis/ternary_norm_prelim_%s.txt" % (inp,dirname)
                 step = int(tm/stl)
             df = pd.read_csv(readPath, sep = ",")
-            print(df)
+            #print(df)
             #### eliminate window overlap in df #####
             smaller_df = df.iloc[::step].reset_index(drop=True)
             df = smaller_df
@@ -746,7 +746,7 @@ if(__name__ == "__main__"):
             outfile = open(writePath, "w")
             print("------------------------------------------------------------")
             print("\n\nanalyzing %s" % readPath)
-            print(df)
+            #print(df)
             N = int(len(df))
             #print(N)
             #t = np.linspace(0,N,num=50)
