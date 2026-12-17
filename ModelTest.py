@@ -199,6 +199,10 @@ def unpack_3d_system(model_type, params):
       - 'CAR2_uncoupled': 3 independent 1D CAR(2) processes (k=12)
       - 'CAR2_coupled':   Full 3D coupled CAR(2) system (k=27)
     """
+    # Reject non-finite or absurdly large optimizer steps immediately
+    if not np.all(np.isfinite(params)) or np.any(np.abs(params) > 50.0):
+        return None
+    
     if (model_type == "White_Noise"):
         # 6 params: Cholesky factor of total covariance Sigma = L L^T
         L = build_cholesky_3x3(params[:3], params[3:6])
@@ -277,6 +281,8 @@ def unpack_3d_system(model_type, params):
         raise ValueError(f"Unknown model_type: {model_type}")
 
     # Enforce strict Hurwitz stability for stationary AR models
+    if not np.all(np.isfinite(A)):
+        return None
     if np.max(np.real(np.linalg.eigvals(A))) >= -1e-4:
         return None
     P0 = stationary_cov(A, B, Lq)
