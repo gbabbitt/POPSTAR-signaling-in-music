@@ -2,6 +2,7 @@
 import getopt, sys # Allows for command line arguments
 import os
 import shutil
+import time
 import random as rnd
 import logging
 import numpy as np
@@ -103,6 +104,36 @@ if(fof == "folder"):
         ct = ct+1
     btInts = np.array(btInts)
     print(btInts)
+    
+if(ext == ".txt"):
+    infile = open("popstar_txt.ctl", "r")
+    infile_lines = infile.readlines()
+    for x in range(len(infile_lines)):
+        infile_line = infile_lines[x]
+        #print(infile_line)
+        infile_line_array = str.split(infile_line, ",")
+        header = infile_line_array[0]
+        value = infile_line_array[1]
+        #print(header)
+        #print(value)
+        if(header == "txt_chk"):
+            tm = value
+            print("my txt chunk length is",tm)
+        if(header == "txt_stp"):
+            stl = value
+            print("my txt step length is",stl)
+    infile.close()
+    time.sleep(2)
+
+    ###### rewrite variable assignments ######
+    #inp = ""+name+""
+    tm = int(tm)
+    stl = int(stl)
+    #fof = ""+fof+""
+    #lyr = "no"
+    #ext = ""+ext+""
+    #met = ""+met+""
+
     
 if(met == "no"):
     print("CES stability calculations are not valid unless beat tracking is were used.\n")
@@ -642,11 +673,18 @@ if(__name__ == "__main__"):
         print("make histogram")    
         if(ext == ".wav" or ext == ".mp3"):
             readPath = "%s_analysis/ternary_mfcc.txt" % (inp)
+            #readPath = "%s_analysis/ternary.txt" % (inp)
+            step = int(tm/bInt)
         if(ext == ".mp4"):
             readPath = "%s_analysis/ternary_video_raw.txt" % (inp)
+            step = 2
         if(ext == ".txt"):
             readPath = "%s_analysis/ternary_raw.txt" % (inp)
+            step = int(tm/stl)
         df = pd.read_csv(readPath, sep = ",")
+        #### eliminate window overlap in df #####
+        smaller_df = df.iloc[::step].reset_index(drop=True)
+        df = smaller_df
         writePath = "%s_analysis/model_test/mm_inf_%s.txt" % (inp,inp)
         outfile = open(writePath, "w")
         print("analyzing %s" % readPath)
@@ -690,11 +728,18 @@ if(__name__ == "__main__"):
             if(ext == ".wav" or ext == ".mp3"):
                 readPath = "%s_analysis/ternary_mfcc_%s.txt" % (inp,dirname)
                 #readPath = "%s_analysis/ternary_%s.txt" % (inp,dirname)
+                bInt = btInts[cnt]
+                step = int(tm/bInt)
             if(ext == ".mp4"):
                 readPath = "%s_analysis/ternary_video_raw_%s.txt" % (inp,dirname)
+                step = 2
             if(ext == ".txt"):
                 readPath = "%s_analysis/ternary_raw_%s.txt" % (inp,dirname)
+                step = int(tm/stl)
             df = pd.read_csv(readPath, sep = ",")
+            #### eliminate window overlap in df #####
+            smaller_df = df.iloc[::step].reset_index(drop=True)
+            df = smaller_df
             writePath = "%s_analysis/model_test/%s/mm_inf_%s.txt" % (inp,dirname,inp)
             outfile = open(writePath, "w")
             print("------------------------------------------------------------")
@@ -716,7 +761,7 @@ if(__name__ == "__main__"):
             ##########################################
             outfile.close()
             shutil.copy2("%s_analysis/model_test/%s/mm_inf_%s.txt" % (inp,dirname,inp), "popstar_results/3Dmm_inf_%s_%s.txt" % (inp,dirname))
-            
+        cnt = cnt+1    
         ### make summary table ###
         summary_table()
         bar_plot()
