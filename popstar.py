@@ -267,7 +267,9 @@ class Ui_Dialog(object):
             if(mtest == "y" or mtest == "Y" or mtest == "yes"):
                 cmd = "python3 ModelTest.py"
                 os.system(cmd)
-                cmd = "python3 ModelTest_plot.py"
+                cmd = "python3 ModelTest_AICplot.py"
+                os.system(cmd)
+                cmd = "python3 ModelTest_BICplot.py"
                 os.system(cmd)
                 print("\n\nFINISHED MODEL TESTS")
         if(fileExt == ".txt"):
@@ -278,7 +280,9 @@ class Ui_Dialog(object):
             if(mtest == "y" or mtest == "Y" or mtest == "yes"):
                 cmd = "python3 ModelTest.py"
                 os.system(cmd)
-                cmd = "python3 ModelTest_plot.py"
+                cmd = "python3 ModelTest_AICplot.py"
+                os.system(cmd)
+                cmd = "python3 ModelTest_BICplot.py"
                 os.system(cmd)
                 print("\n\nFINISHED MODEL TESTS")
     def analyzeSignal(self):

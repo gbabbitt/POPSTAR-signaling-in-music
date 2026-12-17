@@ -689,6 +689,7 @@ if(__name__ == "__main__"):
                 os.mkdir('%s_analysis/model_test/%s' % (inp,dirname))
             if(ext == ".wav" or ext == ".mp3"):
                 readPath = "%s_analysis/ternary_mfcc_%s.txt" % (inp,dirname)
+                #readPath = "%s_analysis/ternary_%s.txt" % (inp,dirname)
             if(ext == ".mp4"):
                 readPath = "%s_analysis/ternary_video_raw_%s.txt" % (inp,dirname)
             if(ext == ".txt"):
