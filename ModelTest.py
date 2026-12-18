@@ -437,9 +437,9 @@ def analyze_3d_coupled_system(t, df, cols=("control", "energy", "surprise"), n_b
     }
     for m in models
     }).T.sort_values("AIC")
-    print("\n[1] 3D Model Comparison Across Non-AR, CAR(1), and CAR(2) Rivals (Sorted by BIC):")
+    print("\n[1] 3D Model Comparison Across Non-AR, CAR(1), and CAR(2) Rivals (Sorted by AIC):")
     print(summary.round(2))
-    outfile.write("\n[1] 3D Model Comparison Across Non-AR, CAR(1), and CAR(2) Rivals (Sorted by BIC):")
+    outfile.write("\n[1] 3D Model Comparison Across Non-AR, CAR(1), and CAR(2) Rivals (Sorted by AIC):")
     output_str = summary.round(2).to_string()
     outfile.write(output_str)
     #   2. Nested Likelihood Ratio Tests
@@ -678,8 +678,8 @@ if(__name__ == "__main__"):
             os.mkdir('%s_analysis/model_test' % (inp))
         print("make histogram")    
         if(ext == ".wav" or ext == ".mp3"):
-            readPath = "%s_analysis/ternary_mfcc.txt" % (inp)
-            #readPath = "%s_analysis/ternary.txt" % (inp)
+            #readPath = "%s_analysis/ternary_mfcc.txt" % (inp)
+            readPath = "%s_analysis/ternary.txt" % (inp)
             step = int(tm/bInt)
         if(ext == ".mp4"):
             readPath = "%s_analysis/ternary_video_raw.txt" % (inp)
@@ -733,8 +733,8 @@ if(__name__ == "__main__"):
             if not os.path.exists('%s_analysis/model_test/%s' % (inp,dirname)):
                 os.mkdir('%s_analysis/model_test/%s' % (inp,dirname))
             if(ext == ".wav" or ext == ".mp3"):
-                readPath = "%s_analysis/ternary_mfcc_%s.txt" % (inp,dirname)
-                #readPath = "%s_analysis/ternary_%s.txt" % (inp,dirname)
+                #readPath = "%s_analysis/ternary_mfcc_%s.txt" % (inp,dirname)
+                readPath = "%s_analysis/ternary_%s.txt" % (inp,dirname)
                 bInt = btInts[cnt]
                 step = int(tm/bInt)
             if(ext == ".mp4"):
