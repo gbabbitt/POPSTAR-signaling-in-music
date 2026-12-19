@@ -716,13 +716,13 @@ if(__name__ == "__main__"):
         if(ext == ".wav" or ext == ".mp3"):
             #readPath = "%s_analysis/ternary_mfcc.txt" % (inp)
             readPath = "%s_analysis/ternary.txt" % (inp)
-            step = int(tm/bInt)
+            step = int(tm/bInt)+1
         if(ext == ".mp4"):
             readPath = "%s_analysis/ternary_video_raw.txt" % (inp)
             step = 2
         if(ext == ".txt"):
             readPath = "%s_analysis/ternary_norm_prelim.txt" % (inp)
-            step = int(tm/stl)
+            step = int(tm/stl)+1
         df = pd.read_csv(readPath, sep = ",")
         #print(df)
         #### eliminate window overlap in df #####
@@ -772,13 +772,13 @@ if(__name__ == "__main__"):
                 #readPath = "%s_analysis/ternary_mfcc_%s.txt" % (inp,dirname)
                 readPath = "%s_analysis/ternary_%s.txt" % (inp,dirname)
                 bInt = btInts[cnt]
-                step = int(tm/bInt)
+                step = int(tm/bInt)+1
             if(ext == ".mp4"):
                 readPath = "%s_analysis/ternary_video_raw_%s.txt" % (inp,dirname)
                 step = 2
             if(ext == ".txt"):
                 readPath = "%s_analysis/ternary_norm_prelim_%s.txt" % (inp,dirname)
-                step = int(tm/stl)
+                step = int(tm/stl)+1
             df = pd.read_csv(readPath, sep = ",")
             #print(df)
             #### eliminate window overlap in df #####
