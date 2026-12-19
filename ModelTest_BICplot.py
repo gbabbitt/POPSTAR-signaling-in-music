@@ -70,7 +70,7 @@ lyr = "no"
 ext = ""+ext+""
 met = ""+met+""
 
-if(fof == "file"):
+if(fof == "file" and ext != ".txt"):
     bInt = float(btInt)
  
 
