@@ -144,6 +144,19 @@ if(met == "no"):
 # ==============================================================================
 # 1. EXACT CONTINUOUS-TIME 3D VECTOR KALMAN FILTER (7 RIVAL MODELS)
 # ==============================================================================
+#def exact_discretization(A, B, Lq, dt):
+#    """Exact Van Loan discretization for dX = A X dt + B Lq dW."""
+#    n = A.shape[0]
+#    Qc = B @ (Lq @ Lq.T) @ B.T
+#    M = np.zeros((2 * n, 2 * n))
+#    M[:n, :n] = -A
+#    M[:n, n:] = Qc
+#    M[n:, n:] = A.T
+#    EM = expm(M * dt)
+#    F = EM[n:, n:].T
+#    Q = F @ EM[:n, n:]
+#    return F, 0.5 * (Q + Q.T)
+
 def exact_discretization(A, B, Lq, dt):
     """Exact Van Loan discretization for dX = A X dt + B Lq dW."""
     n = A.shape[0]
@@ -152,10 +165,19 @@ def exact_discretization(A, B, Lq, dt):
     M[:n, :n] = -A
     M[:n, n:] = Qc
     M[n:, n:] = A.T
-    EM = expm(M * dt)
+    Md = M * dt
+    # Prevent scaling-and-squaring overflow in expm before calling it
+    if not np.all(np.isfinite(Md)) or np.max(np.abs(Md)) > 500.0:
+        return None, None
+    EM = expm(Md)
+    if not np.all(np.isfinite(EM)):
+        return None, None
     F = EM[n:, n:].T
     Q = F @ EM[:n, n:]
+    if not np.all(np.isfinite(F)) or not np.all(np.isfinite(Q)):
+        return None, None
     return F, 0.5 * (Q + Q.T)
+
 
 
 def stationary_cov(A, B, Lq):
@@ -200,7 +222,11 @@ def unpack_3d_system(model_type, params):
       - 'CAR2_coupled':   Full 3D coupled CAR(2) system (k=27)
     """
     # Reject non-finite or absurdly large optimizer steps immediately
-    if not np.all(np.isfinite(params)) or np.any(np.abs(params) > 50.0):
+    
+    #if not np.all(np.isfinite(params)) or np.any(np.abs(params) > 50.0):
+    #    return None
+    
+    if not np.all(np.isfinite(params)) or np.any(np.abs(params) > 12.0):
         return None
     
     if (model_type == "White_Noise"):
@@ -318,7 +344,9 @@ def kalman_filter_3d(t, Y, model_type, params):
             F_const, Q_const = np.zeros((3, 3)), np.zeros((3, 3))
         else:
             F_const, Q_const = exact_discretization(A, B, Lq, dts[0])
-
+            if F_const is None:
+                return -1e12, None
+            
     for i in range(N):
         if (i > 0):
             if model_type == "White_Noise":
@@ -327,11 +355,16 @@ def kalman_filter_3d(t, Y, model_type, params):
                 F, Q = F_const, Q_const
             else:
                 F, Q = exact_discretization(A, B, Lq, dts[i - 1])
+                if F is None:
+                    return -1e12, None
             x = F @ x
             P = F @ P @ F.T + Q
-
+            if not np.all(np.isfinite(P)):
+                return -1e12, None
         y_pred = H @ x
         S = H @ P @ H.T + R
+        if not np.all(np.isfinite(S)):
+            return -1e12, None
         try:
             L_S = np.linalg.cholesky(S)
         except np.linalg.LinAlgError:
@@ -347,7 +380,10 @@ def kalman_filter_3d(t, Y, model_type, params):
         K = np.linalg.solve(L_S.T, np.linalg.solve(L_S, H @ P)).T
         x = x + K @ err
         P = (np.eye(dim_x) - K @ H) @ P
-
+        # Joseph stabilized covariance update
+        I_KH = np.eye(dim_x) - K @ H
+        P = I_KH @ P @ I_KH.T + K @ R @ K.T
+        P = 0.5 * (P + P.T)
     return loglik, whitened_innov
 
 
@@ -370,7 +406,7 @@ def fit_3d_model(t, Y_std, model_type, n_restarts=2):
         res = minimize(
             lambda p: -kalman_filter_3d(t, Y_std, model_type, p)[0],
             x0,
-            method="BFGS",
+            method="L-BFGS-B",
             options={"maxiter": 500},
         )
         if best_res is None or res.fun < best_res.fun:
@@ -507,7 +543,7 @@ def summary_table():
    win_CAR1_coupled = 0
    win_CAR1_uncoupled = 0
    win_CVM_3D = 0
-   win_Weiner_3D = 0
+   win_Wiener_3D = 0
    win_White_Noise = 0
    #######################################
    for fname in dir_list:
@@ -530,10 +566,10 @@ def summary_table():
                            results.append((parts[0], float(parts[5])))
                            if(float(parts[5])==0):
                                win_White_Noise =  win_White_Noise +1
-                       if(parts[0] == "Weiner_3D"):
+                       if(parts[0] == "Wiener_3D"):
                            results.append((parts[0], float(parts[5])))
                            if(float(parts[5])==0):
-                               win_Weiner_3D =  win_Weiner_3D +1
+                               win_Wiener_3D =  win_Wiener_3D +1
                        if(parts[0] == "CVM_3D"):
                            results.append((parts[0], float(parts[5])))
                            if(float(parts[5])==0):
@@ -566,7 +602,7 @@ def summary_table():
    percent_CAR1_coupled = round(win_CAR1_coupled/cnt*100,3)
    percent_CAR1_uncoupled = round(win_CAR1_uncoupled/cnt*100,3)
    percent_White_Noise = round(win_White_Noise/cnt*100,3)
-   percent_Weiner_3D = round(win_Weiner_3D/cnt*100,3)
+   percent_Wiener_3D = round(win_Wiener_3D/cnt*100,3)
    percent_CVM_3D= round(win_CVM_3D/cnt*100,3)
    print("best model as CAR2_coupled = %s percent" % percent_CAR2_coupled)
    outfile2.write("best model as CAR2_coupled = %s percent\n" % percent_CAR2_coupled)
@@ -578,8 +614,8 @@ def summary_table():
    outfile2.write("best model as CAR1_uncoupled = %s percent\n" % percent_CAR1_uncoupled)
    print("best model as White_Noise = %s percent" % percent_White_Noise)
    outfile2.write("best model as White_Noise = %s percent\n" % percent_White_Noise)
-   print("best model as Weiner_3D= %s percent" % percent_Weiner_3D)
-   outfile2.write("best model as Weiner_3D = %s percent\n" % percent_Weiner_3D)
+   print("best model as Wiener_3D= %s percent" % percent_Wiener_3D)
+   outfile2.write("best model as Wiener_3D = %s percent\n" % percent_Wiener_3D)
    print("best model as CVM_3D = %s percent" % percent_CVM_3D)
    outfile2.write("best model as CVM_3D = %s percent\n" % percent_CVM_3D)
    outfile2.close()
