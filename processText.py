@@ -29,8 +29,8 @@ from PIL import Image, ImageDraw, ImageFont
 ################################################################################
 
 print("\nIT APPEARS YOU ARE ANALYZING TEXT AND NOT AUDIOVISUAL FORMAT...")
-tm = input("\nEnter the text chunk length to analyze (in characters) (e.g. 1000)\n")
-stl = input("\nEnter the text chunk window step length (in characters) (e.g. 250)\n")
+tm = input("\nEnter the text chunk length to analyze (in characters) (e.g. 600)\n")
+stl = input("\nEnter the text chunk window step length (in characters) (e.g. 200)\n")
 mdl = input("\nEnter LLM model (e.g. sentence-transformers/all-MiniLM-L6-v2)\n")
 outfile = open("popstar_txt.ctl", "w")
 outfile.write("txt_chk,%s\n" % tm)
