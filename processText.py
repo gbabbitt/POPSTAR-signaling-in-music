@@ -125,7 +125,13 @@ else:
 #################################################################################
 ####################  preprocessing     #########################################
 #################################################################################
-
+def trim_partial_words(text_chunk: str) -> str:
+    # Remove any non-whitespace characters at the very start
+    text_chunk = re.sub(r'^\S+', '', text_chunk)
+    # Remove any non-whitespace characters at the very end
+    text_chunk = re.sub(r'\S+$', '', text_chunk)
+    # Clean up the leftover leading/trailing spaces
+    return text_chunk.strip()
  
 def cos_sim():   
     # Initialize a lightweight LLM model and tokenizer
@@ -175,6 +181,9 @@ def cos_sim():
     outfile.write("raw\tcorrect\n")
     for i in range(n_steps):
         text_chunk = full_text[start:end]
+        # remove characters at beginning and end of text slice until white space is left
+        clean_chunk = trim_partial_words(text_chunk)
+        text_chunk = clean_chunk
         print("win_start = %s | win_end = %s | full_text = %s" % (start, end, text_length))
         #print(text_chunk)
         # Tokenize text chunk
@@ -275,6 +284,10 @@ def cos_sim_batch():
         outfile.write("raw\tcorrect\n")
         for i in range(n_steps):
             text_chunk = full_text[start:end]
+            # remove characters at beginning and end of text slice until white space is left
+            clean_chunk = trim_partial_words(text_chunk)
+            text_chunk = clean_chunk
+            
             print("win_start = %s | win_end = %s | full_text = %s" % (start, end, text_length))
             #print(text_chunk)
             # Tokenize text chunk
