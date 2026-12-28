@@ -153,6 +153,8 @@ def cos_sim():
     model_name = mdl
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModel.from_pretrained(model_name)
+    print("Model 1:", model.config._name_or_path, "| Hidden size:", model.config.hidden_size)
+    time.sleep(5)
     '''
     model_name = "meta-llama/Meta-Llama-3-8B"
     hf_token = input("\nEnter Hugging Face token\n")
@@ -242,9 +244,11 @@ def cos_sim():
 def cos_sim_batch():   
     # Initialize a lightweight LLM model and tokenizer
     #model_name = input("\nEnter LLM model (e.g. sentence-transformers/all-MiniLM-L6-v2)\n")
-    model_name = "sentence-transformers/all-MiniLM-L6-v2"
+    model_name = mdl
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModel.from_pretrained(model_name)
+    print("Model 1:", model.config._name_or_path, "| Hidden size:", model.config.hidden_size)
+    time.sleep(5)
     '''
     model_name = "meta-llama/Meta-Llama-3-8B"
     hf_token = input("\nEnter Hugging Face token\n")
