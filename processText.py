@@ -31,7 +31,22 @@ from PIL import Image, ImageDraw, ImageFont
 print("\nIT APPEARS YOU ARE ANALYZING TEXT AND NOT AUDIOVISUAL FORMAT...")
 tm = input("\nEnter the text chunk length to analyze (in characters) (e.g. 600)\n")
 stl = input("\nEnter the text chunk window step length (in characters) (e.g. 200)\n")
-mdl = input("\nEnter LLM model (e.g. sentence-transformers/all-MiniLM-L6-v2 OR sentence-transformers/paraphrase-multilingual-mpnet-base-v2)\n")
+print("\n")
+print("GENERAL PURPOSE MODELS")
+print("sentence-transformers/all-MiniLM-L6-v2 is lightweight 22.7M-parameter encoder built for fast general similarity.")
+print("sentence-transformers/all-mpnet-base-v2 is 110M-parameter encoder offering higher semantic quality than MiniLM.")
+print("sentence-transformers/all-MiniLM-L12-v2 is 33.4M-parameter variant balancing speed and depth.")
+print("sentence-transformers/all-distilroberta-v1 is 82.1M-parameter model trained on over one billion pairs.")
+print("\nMULTILINGUAL MODELS")
+print("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 is compact model supporting over 50 languages.")
+print("sentence-transformers/paraphrase-multilingual-mpnet-base-v2 is higher-capacity multilingual paraphrase encoder.")
+print("sentence-transformers/LaBSE is language-agnostic BERT model covering 109 languages.")
+print("BAAI/bge-m3 is 570M-parameter model supporting dense, sparse, and multi-vector outputs")
+print("\n")
+
+mdl = input("\nEnter LLM model (e.g. sentence-transformers/all-MiniLM-L6-v2\n")
+
+
 outfile = open("popstar_txt.ctl", "w")
 outfile.write("txt_chk,%s\n" % tm)
 outfile.write("txt_stp,%s\n" % stl)
