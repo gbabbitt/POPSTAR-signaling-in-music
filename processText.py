@@ -44,7 +44,7 @@ print("sentence-transformers/LaBSE is language-agnostic BERT model covering 109 
 print("BAAI/bge-m3 is 570M-parameter model supporting dense, sparse, and multi-vector outputs")
 print("\n")
 
-mdl = input("\nEnter LLM model (e.g. sentence-transformers/all-MiniLM-L6-v2\n")
+mdl = input("\nEnter LLM model (e.g. sentence-transformers/all-MiniLM-L6-v2)\n")
 
 
 outfile = open("popstar_txt.ctl", "w")
